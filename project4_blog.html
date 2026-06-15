@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InkSpace – Blog Platform</title>
+<style>
+  :root {
+    --bg:#fafaf8; --card:#fff; --text:#1c1c1e; --muted:#6b7280;
+    --accent:#2563eb; --accent-light:#eff6ff; --border:#e5e7eb;
+    --danger:#ef4444; --success:#10b981;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Georgia',serif; background:var(--bg); color:var(--text); }
+
+  /* HEADER */
+  header { background:#fff; border-bottom:1px solid var(--border); padding:0 2rem; position:sticky; top:0; z-index:100; }
+  .header-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; height:60px; gap:2rem; }
+  .logo { font-size:1.5rem; font-weight:700; color:var(--text); font-family:'Georgia',serif; }
+  .logo span { color:var(--accent); }
+  .header-nav { display:flex; gap:1.5rem; margin-left:auto; align-items:center; }
+  .header-nav a { text-decoration:none; color:var(--muted); font-size:0.85rem; font-family:'Segoe UI',sans-serif; cursor:pointer; transition:color 0.2s; }
+  .header-nav a:hover { color:var(--accent); }
+  .btn { padding:0.5rem 1.2rem; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; border:none; transition:all 0.2s; font-family:'Segoe UI',sans-serif; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#1d4ed8; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-danger { background:var(--danger); color:#fff; font-size:0.75rem; padding:4px 10px; }
+
+  /* LAYOUT */
+  .page { max-width:1100px; margin:0 auto; padding:2rem; display:grid; grid-template-columns:1fr 300px; gap:2.5rem; }
+  .main-col {}
+  .sidebar {}
+
+  /* HERO */
+  .hero-banner { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; border-radius:16px; padding:2.5rem; margin-bottom:2rem; }
+  .hero-banner h1 { font-size:2rem; margin-bottom:0.5rem; }
+  .hero-banner p { color:#bfdbfe; margin-bottom:1.5rem; font-family:'Segoe UI',sans-serif; font-size:0.9rem; }
+  .hero-banner input { width:100%; padding:0.7rem 1rem; border-radius:8px; border:none; font-size:0.9rem; outline:none; font-family:'Segoe UI',sans-serif; }
+
+  /* POST CARD */
+  .posts-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+  .posts-header h2 { font-size:1.2rem; font-family:'Segoe UI',sans-serif; font-weight:700; }
+  .filter-tabs { display:flex; gap:0.5rem; }
+  .filter-tab { padding:0.35rem 0.8rem; border:1px solid var(--border); border-radius:999px; font-size:0.75rem; font-family:'Segoe UI',sans-serif; cursor:pointer; background:none; transition:all 0.2s; }
+  .filter-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .post-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; transition:box-shadow 0.2s; }
+  .post-card:hover { box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+  .post-card-header { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem; }
+  .post-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; color:#fff; flex-shrink:0; }
+  .post-author-info .name { font-size:0.85rem; font-weight:600; font-family:'Segoe UI',sans-serif; }
+  .post-author-info .date { font-size:0.75rem; color:var(--muted); font-family:'Segoe UI',sans-serif; }
+  .post-tag { margin-left:auto; background:var(--accent-light); color:var(--accent); font-size:0.7rem; padding:3px 10px; border-radius:999px; font-family:'Segoe UI',sans-serif; font-weight:500; }
+  .post-title { font-size:1.2rem; font-weight:700; margin-bottom:0.5rem; cursor:pointer; transition:color 0.2s; line-height:1.4; }
+  .post-title:hover { color:var(--accent); }
+  .post-excerpt { color:var(--muted); font-size:0.9rem; line-height:1.7; margin-bottom:1rem; font-family:'Segoe UI',sans-serif; }
+  .post-footer { display:flex; align-items:center; gap:1rem; padding-top:0.75rem; border-top:1px solid var(--border); }
+  .post-action { background:none; border:none; cursor:pointer; font-size:0.8rem; color:var(--muted); font-family:'Segoe UI',sans-serif; display:flex; align-items:center; gap:0.3rem; padding:0.3rem 0.5rem; border-radius:6px; transition:background 0.15s; }
+  .post-action:hover { background:var(--accent-light); color:var(--accent); }
+  .post-action.liked { color:var(--danger); }
+  .post-edit-btns { margin-left:auto; display:flex; gap:0.5rem; }
+  .btn-edit { padding:4px 10px; background:var(--accent-light); color:var(--accent); border:none; border-radius:6px; cursor:pointer; font-size:0.75rem; font-family:'Segoe UI',sans-serif; }
+
+  /* FULL POST / COMMENTS */
+  .post-full { display:none; }
+  .post-full.open { display:block; }
+  .back-btn { display:flex; align-items:center; gap:0.5rem; color:var(--accent); cursor:pointer; font-size:0.85rem; font-family:'Segoe UI',sans-serif; margin-bottom:1.5rem; background:none; border:none; padding:0; }
+  .back-btn:hover { text-decoration:underline; }
+  .full-post-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:2rem; margin-bottom:1.5rem; }
+  .full-post-card h1 { font-size:1.8rem; margin-bottom:1rem; line-height:1.3; }
+  .full-post-body { font-size:1rem; line-height:1.9; color:#374151; font-family:'Georgia',serif; }
+  .full-post-body p { margin-bottom:1rem; }
+  .comments-section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.5rem; }
+  .comments-section h3 { font-size:1rem; font-family:'Segoe UI',sans-serif; font-weight:700; margin-bottom:1.25rem; }
+  .comment { padding:1rem 0; border-bottom:1px solid var(--border); }
+  .comment:last-of-type { border-bottom:none; }
+  .comment-header { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.4rem; }
+  .comment-avatar { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.75rem; color:#fff; }
+  .comment-name { font-size:0.85rem; font-weight:600; font-family:'Segoe UI',sans-serif; }
+  .comment-date { font-size:0.75rem; color:var(--muted); font-family:'Segoe UI',sans-serif; }
+  .comment-text { font-size:0.9rem; color:#374151; line-height:1.6; font-family:'Segoe UI',sans-serif; }
+  .comment-reply { background:none; border:none; font-size:0.75rem; color:var(--muted); cursor:pointer; margin-top:0.4rem; font-family:'Segoe UI',sans-serif; }
+  .comment-reply:hover { color:var(--accent); }
+  .add-comment { margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--border); }
+  .add-comment textarea { width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; resize:vertical; font-family:'Segoe UI',sans-serif; outline:none; }
+  .add-comment textarea:focus { border-color:var(--accent); }
+
+  /* SIDEBAR */
+  .sidebar-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; }
+  .sidebar-card h3 { font-size:0.9rem; font-weight:700; font-family:'Segoe UI',sans-serif; margin-bottom:1rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); }
+  .sidebar-card input, .sidebar-card textarea { width:100%; padding:0.6rem 0.75rem; border:1px solid var(--border); border-radius:8px; font-size:0.85rem; outline:none; font-family:'Segoe UI',sans-serif; margin-bottom:0.75rem; }
+  .sidebar-card textarea { font-family:'Georgia',serif; resize:vertical; }
+  .sidebar-card input:focus, .sidebar-card textarea:focus { border-color:var(--accent); }
+  .tag-pill { display:inline-block; padding:4px 12px; border:1px solid var(--border); border-radius:999px; font-size:0.78rem; margin:3px; cursor:pointer; font-family:'Segoe UI',sans-serif; transition:all 0.2s; }
+  .tag-pill:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .trending-post { display:flex; gap:0.75rem; padding:0.6rem 0; border-bottom:1px solid var(--border); cursor:pointer; }
+  .trending-post:last-child { border-bottom:none; }
+  .trending-num { font-size:1.2rem; font-weight:700; color:var(--accent); width:24px; flex-shrink:0; }
+  .trending-title { font-size:0.85rem; font-family:'Segoe UI',sans-serif; line-height:1.4; }
+  .trending-title:hover { color:var(--accent); }
+  .trending-meta { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+
+  /* AUTH MODAL */
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:300; align-items:center; justify-content:center; }
+  .modal-bg.open { display:flex; }
+  .modal { background:#fff; border-radius:16px; padding:2rem; width:100%; max-width:400px; }
+  .modal h2 { font-size:1.3rem; margin-bottom:1.5rem; font-family:'Segoe UI',sans-serif; }
+  .form-group { margin-bottom:1rem; }
+  .form-group label { display:block; font-size:0.78rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.4rem; font-family:'Segoe UI',sans-serif; }
+  .form-group input, .form-group select { width:100%; padding:0.65rem 0.9rem; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; outline:none; font-family:'Segoe UI',sans-serif; }
+  .form-group input:focus, .form-group select:focus { border-color:var(--accent); }
+  .modal-link { font-size:0.82rem; font-family:'Segoe UI',sans-serif; color:var(--muted); text-align:center; margin-top:1rem; }
+  .modal-link a { color:var(--accent); cursor:pointer; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:2rem; right:2rem; background:#1c1c1e; color:#fff; padding:0.75rem 1.5rem; border-radius:10px; font-size:0.85rem; display:none; z-index:999; font-family:'Segoe UI',sans-serif; }
+
+  @media(max-width:768px){ .page{grid-template-columns:1fr;} .sidebar{display:none;} }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">Ink<span>Space</span></div>
+    <div class="header-nav">
+      <a onclick="setFilter('all')">Home</a>
+      <a onclick="setFilter('tech')">Technology</a>
+      <a onclick="setFilter('design')">Design</a>
+      <a onclick="setFilter('life')">Lifestyle</a>
+      <div id="authArea" style="display:flex;gap:0.5rem">
+        <button class="btn btn-outline" onclick="openAuth('login')">Login</button>
+        <button class="btn btn-primary" onclick="openAuth('register')">Register</button>
+      </div>
+      <div id="userArea" style="display:none;align-items:center;gap:0.75rem">
+        <span id="welcomeMsg" style="font-size:0.85rem;font-family:'Segoe UI',sans-serif;color:var(--muted)"></span>
+        <button class="btn btn-outline" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="main-col">
+    <!-- HERO -->
+    <div class="hero-banner">
+      <h1>Discover Stories That Matter</h1>
+      <p>Join thousands of writers and readers sharing ideas that change the world.</p>
+      <input type="text" id="searchInput" placeholder="🔍  Search articles..." oninput="renderPosts()">
+    </div>
+
+    <!-- FEED -->
+    <div id="feedView">
+      <div class="posts-header">
+        <h2>Latest Articles</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="setFilter('all')">All</button>
+          <button class="filter-tab" onclick="setFilter('tech')">Tech</button>
+          <button class="filter-tab" onclick="setFilter('design')">Design</button>
+          <button class="filter-tab" onclick="setFilter('life')">Lifestyle</button>
+        </div>
+      </div>
+      <div id="postsContainer"></div>
+    </div>
+
+    <!-- FULL POST -->
+    <div class="post-full" id="postFull"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <!-- WRITE POST -->
+    <div class="sidebar-card" id="writeCard" style="display:none">
+      <h3>✍️ Write a Post</h3>
+      <input type="text" id="newTitle" placeholder="Post title...">
+      <select id="newTag" style="margin-bottom:0.75rem">
+        <option value="tech">Technology</option>
+        <option value="design">Design</option>
+        <option value="life">Lifestyle</option>
+        <option value="dev">Development</option>
+      </select>
+      <textarea id="newBody" rows="5" placeholder="Write your article here..."></textarea>
+      <button class="btn btn-primary" style="width:100%" onclick="publishPost()">Publish Post</button>
+    </div>
+    <div class="sidebar-card" id="loginPromptCard">
+      <h3>✍️ Join InkSpace</h3>
+      <p style="font-size:0.85rem;color:var(--muted);font-family:'Segoe UI',sans-serif;margin-bottom:1rem">Login to write posts, comment, and like articles.</p>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:0.5rem" onclick="openAuth('login')">Login</button>
+      <button class="btn btn-outline" style="width:100%" onclick="openAuth('register')">Create Account</button>
+    </div>
+    <div class="sidebar-card">
+      <h3>🔥 Trending</h3>
+      <div id="trendingList"></div>
+    </div>
+    <div class="sidebar-card">
+      <h3>🏷️ Topics</h3>
+      <div id="tagCloud"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <h2 id="authTitle">Login</h2>
+    <div id="authContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser = null;
+let activeFilter = 'all';
+let viewingPostId = null;
+
+const users = [
+  { id:1, name:'Priya Sharma', email:'priya@ink.com', password:'priya123', color:'#6366f1' },
+  { id:2, name:'Rahul Dev', email:'rahul@ink.com', password:'rahul123', color:'#10b981' },
+];
+
+let posts = [
+  { id:1, authorId:1, title:'The Future of Web Development: What\'s Coming in 2027', excerpt:'As we enter a new era of computing, web development is evolving at breakneck speed. From AI-assisted coding to edge rendering, here\'s what every developer needs to know.', body:`The web has always been a place of relentless innovation. What started as static pages of text has evolved into complex, interactive applications that power modern life.\n\nIn 2027, we expect to see AI assistants deeply integrated into every IDE, reducing boilerplate and suggesting entire components based on descriptions. Edge computing will push rendering closer to users than ever before.\n\nWebAssembly is becoming mainstream, allowing near-native performance for complex applications right in the browser. Combine this with HTTP/3 and we're looking at latency reductions of 40-60% for global users.\n\nThe developer experience will also see massive improvements. Type-safe APIs, better error messages, and smarter build tools mean fewer bugs shipping to production. This is truly the golden age of web development.`, tag:'tech', date:'2026-05-25', likes:[], views:342, comments:[
+    { id:1, authorName:'Arun K.', authorColor:'#f59e0b', text:'Great insights! The part about WebAssembly is particularly exciting. We\'re already experimenting with it at our company.', date:'2026-05-25' },
+    { id:2, authorName:'Sneha M.', authorColor:'#ef4444', text:'Do you think AI will replace junior developers? I\'m a bit worried about that.', date:'2026-05-26' },
+  ]},
+  { id:2, authorId:2, title:'Designing for Accessibility: A Practical Guide', excerpt:'Accessibility isn\'t just a checkbox — it\'s a mindset. Learn how to build interfaces that work for everyone, including the 1.3 billion people worldwide with disabilities.', body:`When we design with accessibility in mind, we don\'t just help people with disabilities — we improve the experience for everyone.\n\nStart with semantic HTML. Screen readers depend on proper heading hierarchy, alt text for images, and ARIA labels for interactive elements. These aren\'t optional — they\'re fundamental.\n\nColor contrast is another critical factor. The WCAG 2.1 standard requires a minimum 4.5:1 contrast ratio for body text. Tools like WebAIM\'s contrast checker make this easy to verify.\n\nKeyboard navigation deserves special attention. Every interactive element should be reachable and operable via keyboard alone. This benefits power users too.\n\nFinally, don\'t forget about motion sensitivity. Respect the prefers-reduced-motion media query to avoid triggering vestibular disorders in your users.`, tag:'design', date:'2026-05-23', likes:[], views:218, comments:[
+    { id:1, authorName:'Vikram T.', authorColor:'#6366f1', text:'This is such an important topic. We added a11y audits to our CI pipeline last year and it\'s been transformative.', date:'2026-05-24' },
+  ]},
+  { id:3, authorId:1, title:'10 Productivity Habits of Top Developers', excerpt:'After interviewing 50 senior engineers at FAANG companies, these are the habits that consistently separate good developers from great ones.', body:`Productivity isn\'t about working more hours — it\'s about working smarter. After speaking with dozens of top engineers, clear patterns emerge.\n\nThe most effective developers protect their deep work time fiercely. They block 2-4 hours in the morning for complex, cognitively demanding work before checking email or Slack.\n\nThey also write things down obsessively. Decision logs, architecture docs, todo lists — externalizing information frees mental RAM for actual problem-solving.\n\nRegular code reviews aren\'t just for juniors. Even senior engineers ask for eyes on complex PRs. Fresh perspectives catch issues that tunnel vision misses.\n\nPerhaps most surprisingly, the best engineers take more breaks. The Pomodoro technique — 25 minutes focused, 5 minutes rest — mirrors our natural ultradian rhythms and sustains energy across the day.`, tag:'life', date:'2026-05-21', likes:[], views:567, comments:[]},
+  { id:4, authorId:2, title:'CSS Grid vs Flexbox: When to Use Each', excerpt:'Two powerful layout tools, two different jobs. Here\'s the mental model that finally made CSS layouts click for me after years of confusion.', body:`After years of mixing up Grid and Flexbox, I finally found the mental model that made everything click: Grid is for two-dimensional layouts; Flexbox is for one-dimensional.\n\nUse Flexbox when you\'re aligning items along a single axis — a navigation bar, a row of buttons, a vertically centered card. It\'s perfectly suited for components.\n\nUse Grid when you need to control both rows and columns simultaneously — page layouts, card grids, dashboard panels. Grid shines at the macro level.\n\nThe real power comes when you combine them. A Grid handles the page skeleton; Flexbox handles the internals of each cell. This combination covers virtually every layout scenario.\n\nModern browsers support both fully. There\'s no excuse for float-based layouts in 2026.`, tag:'dev', date:'2026-05-19', likes:[], views:421, comments:[]},
+];
+
+const tagColors = { tech:'#2563eb', design:'#7c3aed', life:'#059669', dev:'#dc2626' };
+const tagLabels = { tech:'Technology', design:'Design', life:'Lifestyle', dev:'Development' };
+
+function getAuthor(id) { return users.find(u=>u.id===id) || { name:'Unknown', color:'#888' }; }
+
+function getInitials(name) { return name.split(' ').map(n=>n[0]).join('').toUpperCase(); }
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-tab').forEach((t,i)=>t.classList.toggle('active', ['all','tech','design','life'][i]===f));
+  if(viewingPostId) { viewingPostId=null; showFeed(); }
+  renderPosts();
+}
+
+function renderPosts() {
+  const q = document.getElementById('searchInput')?.value.toLowerCase()||'';
+  let filtered = posts.filter(p => {
+    const matchQ = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q);
+    const matchF = activeFilter==='all' || p.tag===activeFilter;
+    return matchQ && matchF;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const isOwner = (post) => currentUser && post.authorId===currentUser.id;
+
+  document.getElementById('postsContainer').innerHTML = filtered.length ? filtered.map(p => {
+    const author = getAuthor(p.authorId);
+    const liked = currentUser && p.likes.includes(currentUser.id);
+    return `
+      <div class="post-card">
+        <div class="post-card-header">
+          <div class="post-avatar" style="background:${author.color}">${getInitials(author.name)}</div>
+          <div class="post-author-info">
+            <div class="name">${author.name}</div>
+            <div class="date">${p.date} · ${p.views} views</div>
+          </div>
+          <span class="post-tag" style="background:${tagColors[p.tag]}22;color:${tagColors[p.tag]}">${tagLabels[p.tag]}</span>
+        </div>
+        <div class="post-title" onclick="openPost(${p.id})">${p.title}</div>
+        <div class="post-excerpt">${p.excerpt}</div>
+        <div class="post-footer">
+          <button class="post-action${liked?' liked':''}" onclick="toggleLike(${p.id})">
+            ${liked?'❤️':'🤍'} ${p.likes.length} likes
+          </button>
+          <button class="post-action" onclick="openPost(${p.id})">
+            💬 ${p.comments.length} comments
+          </button>
+          <button class="post-action" onclick="openPost(${p.id})">
+            📖 Read more
+          </button>
+          ${isOwner(p) ? `<div class="post-edit-btns">
+            <button class="btn-edit" onclick="editPost(${p.id})">✏️ Edit</button>
+            <button class="btn btn-danger" onclick="deletePost(${p.id})">🗑 Delete</button>
+          </div>` : ''}
+        </div>
+      </div>`;
+  }).join('') : '<p style="text-align:center;color:var(--muted);padding:3rem;font-family:Segoe UI,sans-serif">No posts found.</p>';
+
+  renderTrending();
+  renderTags();
+}
+
+function openPost(id) {
+  const p = posts.find(p=>p.id===id);
+  if(!p) return;
+  p.views++;
+  viewingPostId = id;
+  const author = getAuthor(p.authorId);
+  const liked = currentUser && p.likes.includes(currentUser.id);
+  const isOwner = currentUser && p.authorId===currentUser.id;
+
+  document.getElementById('feedView').style.display='none';
+  const fullView = document.getElementById('postFull');
+  fullView.classList.add('open');
+
+  fullView.innerHTML = `
+    <button class="back-btn" onclick="backToFeed()">← Back to articles</button>
+    <div class="full-post-card">
+      <span class="post-tag" style="background:${tagColors[p.tag]}22;color:${tagColors[p.tag]};display:inline-block;margin-bottom:1rem">${tagLabels[p.tag]}</span>
+      <h1>${p.title}</h1>
+      <div class="post-card-header" style="margin:1rem 0 1.5rem">
+        <div class="post-avatar" style="background:${author.color}">${getInitials(author.name)}</div>
+        <div class="post-author-info">
+          <div class="name">${author.name}</div>
+          <div class="date">${p.date} · ${p.views} views</div>
+        </div>
+      </div>
+      <div class="full-post-body">${p.body.split('\n\n').map(para=>`<p>${para}</p>`).join('')}</div>
+      <div class="post-footer" style="margin-top:1.5rem">
+        <button class="post-action${liked?' liked':''}" onclick="toggleLike(${p.id});openPost(${p.id})">
+          ${liked?'❤️':'🤍'} ${p.likes.length} likes
+        </button>
+        <button class="post-action">💬 ${p.comments.length} comments</button>
+        ${isOwner ? `<button class="btn-edit" onclick="editPost(${p.id})">✏️ Edit</button><button class="btn btn-danger" onclick="deletePost(${p.id})">🗑 Delete</button>` : ''}
+      </div>
+    </div>
+    <div class="comments-section">
+      <h3>💬 Comments (${p.comments.length})</h3>
+      ${p.comments.map(c=>`
+        <div class="comment">
+          <div class="comment-header">
+            <div class="comment-avatar" style="background:${c.authorColor}">${getInitials(c.authorName)}</div>
+            <span class="comment-name">${c.authorName}</span>
+            <span class="comment-date">${c.date}</span>
+          </div>
+          <div class="comment-text">${c.text}</div>
+        </div>`).join('')}
+      ${currentUser ? `
+        <div class="add-comment">
+          <p style="font-size:0.85rem;font-family:'Segoe UI',sans-serif;margin-bottom:0.5rem;font-weight:600">Add a comment as ${currentUser.name}</p>
+          <textarea id="commentInput" rows="3" placeholder="Share your thoughts..."></textarea>
+          <button class="btn btn-primary" style="margin-top:0.5rem" onclick="addComment(${p.id})">Post Comment</button>
+        </div>` : `
+        <p style="font-size:0.85rem;font-family:'Segoe UI',sans-serif;color:var(--muted);margin-top:1rem;text-align:center">
+          <a onclick="openAuth('login')" style="color:var(--accent);cursor:pointer">Login</a> to leave a comment.
+        </p>`}
+    </div>`;
+}
+
+function backToFeed() {
+  viewingPostId=null;
+  document.getElementById('postFull').classList.remove('open');
+  document.getElementById('postFull').innerHTML='';
+  showFeed();
+  renderPosts();
+}
+
+function showFeed() { document.getElementById('feedView').style.display='block'; }
+
+function addComment(postId) {
+  const text = document.getElementById('commentInput').value.trim();
+  if(!text) { showToast('Please write a comment'); return; }
+  const p = posts.find(p=>p.id===postId);
+  p.comments.push({ id:Date.now(), authorName:currentUser.name, authorColor:currentUser.color, text, date:new Date().toISOString().split('T')[0] });
+  openPost(postId);
+  showToast('Comment posted!');
+}
+
+function toggleLike(id) {
+  if(!currentUser) { openAuth('login'); return; }
+  const p = posts.find(p=>p.id===id);
+  if(p.likes.includes(currentUser.id)) p.likes=p.likes.filter(l=>l!==currentUser.id);
+  else p.likes.push(currentUser.id);
+  if(!viewingPostId) renderPosts();
+}
+
+function publishPost() {
+  const title = document.getElementById('newTitle').value.trim();
+  const body = document.getElementById('newBody').value.trim();
+  const tag = document.getElementById('newTag').value;
+  if(!title||!body) { showToast('Please fill in title and body'); return; }
+  posts.unshift({ id:Date.now(), authorId:currentUser.id, title, excerpt:body.substring(0,160)+'...', body, tag, date:new Date().toISOString().split('T')[0], likes:[], views:0, comments:[] });
+  document.getElementById('newTitle').value='';
+  document.getElementById('newBody').value='';
+  renderPosts();
+  showToast('Post published! ✅');
+}
+
+function deletePost(id) {
+  if(!confirm('Delete this post?')) return;
+  posts = posts.filter(p=>p.id!==id);
+  if(viewingPostId===id) backToFeed();
+  else renderPosts();
+  showToast('Post deleted.');
+}
+
+function editPost(id) {
+  const p = posts.find(p=>p.id===id);
+  if(!p) return;
+  const newTitle = prompt('Edit title:', p.title);
+  if(newTitle===null) return;
+  const newBody = prompt('Edit content:', p.body);
+  if(newBody===null) return;
+  p.title = newTitle.trim()||p.title;
+  p.body = newBody.trim()||p.body;
+  p.excerpt = p.body.substring(0,160)+'...';
+  if(viewingPostId===id) openPost(id);
+  else renderPosts();
+  showToast('Post updated! ✅');
+}
+
+function renderTrending() {
+  const sorted = [...posts].sort((a,b)=>b.views-a.views).slice(0,4);
+  document.getElementById('trendingList').innerHTML = sorted.map((p,i)=>`
+    <div class="trending-post" onclick="openPost(${p.id})">
+      <span class="trending-num">${i+1}</span>
+      <div><div class="trending-title">${p.title}</div><div class="trending-meta">${p.views} views · ${p.likes.length} likes</div></div>
+    </div>`).join('');
+}
+
+function renderTags() {
+  const tags = ['Technology','Design','Lifestyle','Development','React','Node.js','CSS','JavaScript','UX','APIs'];
+  document.getElementById('tagCloud').innerHTML = tags.map(t=>`<span class="tag-pill">${t}</span>`).join('');
+}
+
+function openAuth(type) {
+  document.getElementById('authTitle').textContent = type==='login'?'Welcome back':'Join InkSpace';
+  document.getElementById('authModal').classList.add('open');
+  if(type==='login') {
+    document.getElementById('authContent').innerHTML = `
+      <div class="form-group"><label>Email</label><input id="aEmail" value="priya@ink.com" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="aPass" value="priya123" placeholder="••••••••"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Login</button>
+      <div class="modal-link">Don't have an account? <a onclick="openAuth('register')">Register</a></div>
+      <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem;font-family:'Segoe UI',sans-serif;background:#f5f5f5;padding:0.75rem;border-radius:8px">Demo: priya@ink.com / priya123 or rahul@ink.com / rahul123</p>`;
+  } else {
+    document.getElementById('authContent').innerHTML = `
+      <div class="form-group"><label>Full Name</label><input id="rName" placeholder="Your Name"></div>
+      <div class="form-group"><label>Email</label><input id="rEmail" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="rPass" placeholder="Min 6 characters"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Create Account</button>
+      <div class="modal-link">Already have an account? <a onclick="openAuth('login')">Login</a></div>`;
+  }
+}
+
+function doLogin() {
+  const email = document.getElementById('aEmail').value;
+  const pass = document.getElementById('aPass').value;
+  const u = users.find(u=>u.email===email&&u.password===pass);
+  if(!u) { alert('Invalid credentials'); return; }
+  currentUser=u; closeModal(); setUserUI(); showToast(`Welcome back, ${u.name.split(' ')[0]}! 👋`);
+}
+
+function doRegister() {
+  const name = document.getElementById('rName').value.trim();
+  const email = document.getElementById('rEmail').value.trim();
+  const pass = document.getElementById('rPass').value;
+  if(!name||!email||pass.length<6) { alert('Fill all fields (password min 6 chars)'); return; }
+  const colors = ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6'];
+  const u = { id:Date.now(), name, email, password:pass, color:colors[users.length%colors.length] };
+  users.push(u); currentUser=u; closeModal(); setUserUI(); showToast(`Account created! Welcome, ${name.split(' ')[0]}! 🎉`);
+}
+
+function setUserUI() {
+  document.getElementById('authArea').style.display='none';
+  document.getElementById('userArea').style.display='flex';
+  document.getElementById('welcomeMsg').textContent=`Hi, ${currentUser.name.split(' ')[0]}!`;
+  document.getElementById('writeCard').style.display='block';
+  document.getElementById('loginPromptCard').style.display='none';
+  renderPosts();
+}
+
+function logout() {
+  currentUser=null;
+  document.getElementById('authArea').style.display='flex';
+  document.getElementById('userArea').style.display='none';
+  document.getElementById('writeCard').style.display='none';
+  document.getElementById('loginPromptCard').style.display='block';
+  renderPosts();
+}
+
+function closeModal() { document.getElementById('authModal').classList.remove('open'); }
+document.getElementById('authModal').addEventListener('click', e=>{ if(e.target===document.getElementById('authModal')) closeModal(); });
+
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+
+renderPosts();
+</script>
+</body>
+</html>
